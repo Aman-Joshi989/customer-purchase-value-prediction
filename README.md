@@ -92,13 +92,43 @@ their spend is volatile.
 `days_between_orders` −0.458, `purchases_per_month` +0.390. How *recently* a customer bought
 outperforms how much they have *ever* spent (`monetary`, +0.230).
 
-## What this supports, and what it does not
+## Does it actually rank? (tested, not assumed)
 
-**Supports:** ranking customers by expected spend for retention and marketing budget allocation.
-At R² 0.39 the ordering is dependable enough to prioritise with.
+R² says how close predictions are; it does not say whether the *ordering* is useful. Since the
+intended use is budget allocation, the ordering is what matters, so it is measured directly
+(`ranking_evaluation.py`):
 
-**Does not support:** per-customer revenue forecasting at the top of the distribution. A £2,719
-average error on the highest quintile is too large to budget against individually.
+| Metric | Value |
+|---|---|
+| Spearman ρ | 0.647 (p = 3.4e-118) |
+| Kendall τ | 0.495 (p = 1.2e-104) |
+| Top-decile capture | **62.9%** of actual next-period revenue |
+| Top-decile lift | **6.3×** over random |
+| Top-2-decile capture | 73.2% (3.7× lift) |
+| Bootstrap 95% CI on top-decile capture | [47.6%, 74.4%] |
+
+Revenue share by predicted decile:
+
+| Decile | Share of actual revenue | Lift |
+|---|---|---|
+| 1 (highest predicted) | 62.9% | 6.29× |
+| 2 | 10.3% | 1.03× |
+| 3 | 9.6% | 0.95× |
+| 4–10 | 17.2% combined | < 0.6× |
+
+**Supports:** ranking customers for budget allocation. Contacting the top decile reaches 63% of
+next-period revenue.
+
+**Does not support:** per-customer revenue forecasting. MAE on the highest quintile is £2,719,
+far too large to budget against individually.
+
+## A note on the confidence interval
+
+The reported 95% CI [0.346, 0.425] is a t-interval across five cross-validation fold scores.
+Those folds share training data and are therefore not independent samples, so this interval
+**understates** true uncertainty about future performance. It is reported as a measure of fold-to-
+fold variability, not as a prediction interval for unseen data. Repeated or nested CV would give
+a better estimate.
 
 ## Limitations
 
