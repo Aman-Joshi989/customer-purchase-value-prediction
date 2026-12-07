@@ -157,6 +157,13 @@ a better estimate.
 4. 243,007 rows lacking a customer ID were dropped. If those are systematically different —
    guest checkouts, say — the sample is biased in a way this does not measure.
 
+## PySpark implementation
+
+The feature pipeline is also implemented in PySpark ([`spark/`](spark/)) and validated against the
+pandas output across all 4,933 customers — all ten columns match to floating-point tolerance.
+The parity check caught a real off-by-one: Spark's `datediff()` counts calendar boundaries where
+pandas counts 24-hour periods, shifting recency and tenure by a day for every customer.
+
 ## Reproducing
 
 ```bash
