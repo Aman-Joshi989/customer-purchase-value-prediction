@@ -105,7 +105,14 @@ intended use is budget allocation, the ordering is what matters, so it is measur
 | Top-decile capture | **62.9%** of actual next-period revenue |
 | Top-decile lift | **6.3×** over random |
 | Top-2-decile capture | 73.2% (3.7× lift) |
+| **Top-decile precision** | **61.2%** of predicted-top-decile customers are genuinely in the actual top decile (6.1× lift) |
 | Bootstrap 95% CI on top-decile capture | [47.6%, 74.4%] |
+| Bootstrap 95% CI on top-decile precision | [50.0%, 69.4%] |
+
+**Capture and precision answer different questions.** Capture (62.9%) is the share of next-period
+revenue sitting in the decile you contact. Precision (61.2%) is how many of those customers really
+belong there. Both matter: high capture with low precision would mean the decile is carried by a
+few lucky hits.
 
 Revenue share by predicted decile:
 
@@ -121,6 +128,15 @@ next-period revenue.
 
 **Does not support:** per-customer revenue forecasting. MAE on the highest quintile is £2,719,
 far too large to budget against individually.
+
+### Bootstrap methodology
+
+All intervals above resample the **test set** with replacement to its own size, recompute the
+statistic on each resample, and take the 2.5th and 97.5th percentiles. 2,000 resamples for the
+ranking metrics, 10,000 where cheaper. This is a percentile bootstrap over customers, so it
+captures sampling variation in *which customers* ended up in the test set. It does not capture
+variation from the train/test split itself or from the model-fitting process — a nested
+bootstrap refitting the model on each resample would, at considerably more compute.
 
 ## A note on the confidence interval
 
